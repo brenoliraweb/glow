@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Precificação Glow Fitness</title>
+  <meta name="claude:search"
+    content="Calculadora de preço de venda para peças de roupa. Você digita o custo de compra da peça e recebe o preço final sugerido como uma etiqueta, já com taxa do cartão em até 2x, rateio da viagem de compra, embalagem por pedido e margem de lucro. Mostra quanto separar para os custos e quanto fica de lucro no Pix, débito e crédito, e guarda os parâmetros e a lista de peças. Parecido com uma planilha de formação de preço ou markup.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#FFF1E3, #170b10);
+      --card: light-dark(#ffffff, #24131b);
+      --sunk: light-dark(#FFF7EF, #1d0f15);
+      --ink: light-dark(#2b1219, #FFF1E3);
+      --soft: light-dark(#86566a, #d9b3bf);
+      --line: light-dark(#f1dde2, #3d2430);
+      --pink: #F50070;
+      --rose: #A74F68;
+      --rosel: #E7B5C2;
+      --blush: #FFB6D0;
+      --cream: #FFF1E3;
+      --ok: light-dark(#17784a, #7fd6a6);
+      --warn: light-dark(#9a3d0c, #ffb27a);
+      --hero: light-dark(#F50070, #5c0a30)
+    }
+
+    :root[data-theme=light] {
+      color-scheme: light
+    }
+
+    :root[data-theme=dark] {
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 Outfit, system-ui, sans-serif;
+      overflow-x: clip;
+      font-feature-settings: "tnum"
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--blush);
+      outline-offset: 2px
+    }
+
+    .hero {
+      background: var(--hero);
+      color: var(--cream);
+      padding: 22px 0 0;
+      position: relative;
+      overflow: hidden
+    }
+
+    .hero::after {
+      content: "glow";
+      position: absolute;
+      right: -30px;
+      bottom: -70px;
+      font-weight: 800;
+      font-size: clamp(180px, 28vw, 360px);
+      line-height: 1;
+      color: rgba(255, 241, 227, .07);
+      pointer-events: none;
+      letter-spacing: -8px
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px
+    }
+
+    .logo {
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: -1px;
+      line-height: .9
+    }
+
+    .logo small {
+      display: block;
+      font-weight: 300;
+      font-size: 12.5px;
+      letter-spacing: 1.5px;
+      margin-top: 2px
+    }
+
+    #st {
+      font-size: 13px;
+      opacity: .85;
+      text-align: right
+    }
+
+    .hgrid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+      gap: 40px;
+      align-items: end;
+      padding: 44px 0 56px;
+      position: relative;
+      z-index: 1
+    }
+
+    h1 {
+      font-size: clamp(34px, 5.4vw, 54px);
+      line-height: 1.02;
+      margin: 0 0 28px;
+      font-weight: 600;
+      letter-spacing: -1.5px;
+      max-width: 13ch
+    }
+
+    .lbl {
+      font-size: 15px;
+      color: var(--cream);
+      opacity: .92;
+      margin-bottom: 8px;
+      display: block
+    }
+
+    .inbig {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      border-bottom: 2px solid rgba(255, 241, 227, .55);
+      padding-bottom: 6px;
+      max-width: 420px
+    }
+
+    .inbig span {
+      font-size: 28px;
+      font-weight: 300
+    }
+
+    .inbig input {
+      background: transparent;
+      border: 0;
+      font-size: clamp(52px, 8vw, 76px);
+      font-weight: 700;
+      letter-spacing: -2px;
+      width: 100%;
+      color: var(--cream);
+      padding: 0;
+      line-height: 1.1
+    }
+
+    .inbig:focus-within {
+      border-color: var(--cream)
+    }
+
+    .inbig input:focus-visible {
+      outline: none
+    }
+
+    .hint {
+      font-size: 14px;
+      opacity: .85;
+      margin: 10px 0 0
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 22px
+    }
+
+    .chip {
+      background: rgba(255, 241, 227, .14);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 14px
+    }
+
+    .chip b {
+      font-weight: 600
+    }
+
+    .tag {
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 22px;
+      padding: 30px 28px 24px;
+      position: relative;
+      box-shadow: 0 24px 50px rgba(60, 0, 25, .28)
+    }
+
+    .tag::before {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      border-radius: 50%;
+      background: var(--hero);
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, .25)
+    }
+
+    .tagk {
+      font-size: 14px;
+      color: var(--soft);
+      text-align: center;
+      margin-top: 8px
+    }
+
+    .price {
+      font-size: clamp(56px, 7.5vw, 76px);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--pink);
+      text-align: center;
+      letter-spacing: -2.5px;
+      margin: 6px 0 4px
+    }
+
+    .inst {
+      text-align: center;
+      color: var(--soft);
+      font-size: 15px;
+      margin-bottom: 20px
+    }
+
+    .split {
+      border-top: 1.5px dashed var(--line);
+      padding-top: 16px;
+      display: grid;
+      gap: 10px
+    }
+
+    .sl {
+      display: grid;
+      grid-template-columns: 12px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 15.5px
+    }
+
+    .sl i {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px
+    }
+
+    .sl b {
+      font-weight: 600
+    }
+
+    .sl small {
+      display: block;
+      color: var(--soft);
+      font-size: 13px;
+      line-height: 1.3
+    }
+
+    .sl.big b {
+      font-size: 22px;
+      color: var(--ok)
+    }
+
+    .warn {
+      background: light-dark(#fff3e8, #33200f);
+      color: var(--warn);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-top: 16px;
+      line-height: 1.45
+    }
+
+    .warn:empty {
+      display: none
+    }
+
+    section.s {
+      padding: 56px 0 0
+    }
+
+    h2 {
+      font-size: clamp(26px, 3.4vw, 34px);
+      line-height: 1.08;
+      margin: 0 0 6px;
+      font-weight: 600;
+      letter-spacing: -.8px
+    }
+
+    .lead {
+      color: var(--soft);
+      margin: 0 0 22px;
+      max-width: 62ch
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 26px
+    }
+
+    h3 {
+      font-size: 18px;
+      margin: 0 0 12px;
+      font-weight: 600
+    }
+
+    .seg {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      background: var(--sunk);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 22px;
+      width: min(100%, 520px)
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      border-radius: 10px;
+      min-height: 44px;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--soft);
+      font-weight: 500
+    }
+
+    .seg button[aria-pressed=true] {
+      background: var(--pink);
+      color: #fff
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 36px;
+      align-items: start
+    }
+
+    .bar {
+      display: flex;
+      height: 56px;
+      border-radius: 14px;
+      overflow: hidden;
+      gap: 3px
+    }
+
+    .bar div {
+      height: 100%;
+      min-width: 3px
+    }
+
+    .axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--soft);
+      margin: 8px 0 18px
+    }
+
+    .r {
+      display: grid;
+      grid-template-columns: 12px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15.5px
+    }
+
+    .r i {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px
+    }
+
+    .r b {
+      font-weight: 600
+    }
+
+    .r.t {
+      padding-top: 14px
+    }
+
+    .r.t span {
+      font-weight: 600
+    }
+
+    .r.t b {
+      font-size: 22px
+    }
+
+    .r.l {
+      border-bottom: 0
+    }
+
+    .r.l span {
+      font-weight: 600
+    }
+
+    .r.l b {
+      color: var(--ok);
+      font-size: 22px
+    }
+
+    .cmp {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .cm {
+      background: var(--sunk);
+      border-radius: 16px;
+      padding: 14px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-align: left
+    }
+
+    .cm[aria-pressed=true] {
+      border-color: var(--pink)
+    }
+
+    .cm small {
+      display: block;
+      color: var(--soft);
+      font-size: 13px
+    }
+
+    .cm b {
+      display: block;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--ok);
+      margin: 2px 0
+    }
+
+    .cm em {
+      font-style: normal;
+      font-size: 13px;
+      color: var(--soft)
+    }
+
+    .fnote {
+      font-size: 14px;
+      color: var(--soft);
+      margin: 14px 0 0
+    }
+
+    .add {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr) auto;
+      gap: 10px;
+      margin-bottom: 18px
+    }
+
+    .in {
+      background: var(--sunk);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 16px;
+      min-height: 48px;
+      width: 100%
+    }
+
+    .in:focus {
+      border-color: var(--pink);
+      outline: none
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      min-height: 48px;
+      padding: 0 20px;
+      cursor: pointer;
+      background: var(--sunk);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 500
+    }
+
+    .btn.p {
+      background: var(--pink);
+      color: #fff;
+      font-weight: 600
+    }
+
+    .btn.g {
+      background: transparent;
+      border: 1.5px solid var(--line)
+    }
+
+    .x {
+      border: 0;
+      background: transparent;
+      color: var(--soft);
+      font-size: 22px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      line-height: 1
+    }
+
+    .x:hover {
+      background: var(--sunk)
+    }
+
+    .items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px
+    }
+
+    .item {
+      background: var(--sunk);
+      border-radius: 18px;
+      padding: 16px 18px
+    }
+
+    .ih {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px
+    }
+
+    .ih b {
+      font-weight: 600;
+      overflow-wrap: anywhere
+    }
+
+    .ip {
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--pink);
+      line-height: 1.1;
+      margin: 0 0 10px;
+      letter-spacing: -1px
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 5px 10px;
+      margin: 0;
+      font-size: 14.5px
+    }
+
+    dt {
+      color: var(--soft)
+    }
+
+    dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 500
+    }
+
+    .gr {
+      color: var(--ok);
+      font-weight: 600
+    }
+
+    .empty {
+      color: var(--soft);
+      background: var(--sunk);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      margin: 0
+    }
+
+    .tot {
+      margin-top: 24px;
+      background: var(--hero);
+      color: var(--cream);
+      border-radius: 20px;
+      padding: 22px 24px
+    }
+
+    .tot h3 {
+      margin-bottom: 14px
+    }
+
+    .tk {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 18px
+    }
+
+    .tk small {
+      display: block;
+      opacity: .85;
+      font-size: 13px
+    }
+
+    .tk b {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -.5px
+    }
+
+    .acts {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px
+    }
+
+    details {
+      background: var(--card);
+      border-radius: 20px;
+      margin-bottom: 12px
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      min-height: 64px
+    }
+
+    summary::-webkit-details-marker {
+      display: none
+    }
+
+    summary b {
+      font-size: 17px;
+      font-weight: 600;
+      margin-right: auto
+    }
+
+    summary span {
+      color: var(--soft);
+      font-size: 14px;
+      text-align: right
+    }
+
+    summary::after {
+      content: "+";
+      font-size: 24px;
+      color: var(--pink);
+      font-weight: 300;
+      flex: none;
+      width: 20px;
+      text-align: center
+    }
+
+    details[open] summary::after {
+      content: "−"
+    }
+
+    .db {
+      padding: 0 24px 24px
+    }
+
+    .fg {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      color: var(--soft);
+      margin-bottom: 6px
+    }
+
+    .ins {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px 40px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center
+    }
+
+    .pre {
+      position: relative
+    }
+
+    .pre span {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--soft);
+      font-size: 14px;
+      pointer-events: none
+    }
+
+    .pre .in {
+      padding-left: 36px
+    }
+
+    .chk {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 15px;
+      margin: 14px 0;
+      color: var(--ink)
+    }
+
+    .chk input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--pink)
+    }
+
+    .note {
+      font-size: 14px;
+      color: var(--soft);
+      margin: 12px 0 0
+    }
+
+    .calc {
+      background: var(--sunk);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px
+    }
+
+    .pts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px
+    }
+
+    .pt {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px
+    }
+
+    .pt h3 {
+      font-size: 17px;
+      color: light-dark(var(--rose), var(--rosel));
+      line-height: 1.25
+    }
+
+    .pt p {
+      margin: 0;
+      font-size: 15px
+    }
+
+    footer {
+      background: var(--rose);
+      color: var(--cream);
+      margin-top: 64px;
+      padding: 28px 0 32px;
+      font-size: 14px
+    }
+
+    #mb {
+      display: none
+    }
+
+    @media(max-width:900px) {
+      .hgrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+        padding: 30px 0 34px
+      }
+
+      .flow {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px
+      }
+
+      .pts {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+      }
+
+      h1 {
+        margin-bottom: 20px
+      }
+    }
+
+    @media(max-width:600px) {
+      .wrap {
+        padding: 0 16px
+      }
+
+      .pts {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .card {
+        padding: 18px
+      }
+
+      .tag {
+        padding: 28px 20px 20px
+      }
+
+      .cmp {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+      }
+
+      .add {
+        grid-template-columns: minmax(0, 1fr) 128px
+      }
+
+      .add .in:first-child {
+        grid-column: 1/-1
+      }
+
+      summary {
+        padding: 16px 18px;
+        flex-wrap: wrap
+      }
+
+      summary span {
+        order: 3;
+        width: 100%;
+        text-align: left;
+        margin-top: -8px
+      }
+
+      .db {
+        padding: 0 18px 18px
+      }
+
+      .ins {
+        grid-template-columns: minmax(0, 1fr) 104px 40px
+      }
+
+      section.s {
+        padding-top: 44px
+      }
+
+      #mb {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        background: var(--hero);
+        color: #fff;
+        padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 -6px 20px rgba(60, 0, 25, .3);
+        transform: translateY(110%)
+      }
+
+      #mb.on {
+        transform: none
+      }
+
+      #mb b {
+        display: block;
+        font-size: 24px;
+        line-height: 1.1;
+        font-weight: 700
+      }
+
+      #mb small {
+        display: block;
+        font-size: 12.5px;
+        opacity: .92
+      }
+
+      #mb button {
+        background: var(--cream);
+        color: var(--rose);
+        font-weight: 600;
+        border: 0;
+        border-radius: 10px;
+        min-height: 42px;
+        padding: 0 14px
+      }
+
+      body {
+        padding-bottom: 84px
+      }
+    }
+
+    @media(prefers-reduced-motion:no-preference) {
+      .bar div {
+        transition: width .3s
+      }
+
+      #mb {
+        transition: transform .2s
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="top">
+        <div class="logo">glow<small>fitness</small></div>
+        <div id="st">Salvo neste navegador</div>
+      </div>
+      <div class="hgrid">
+        <div>
+          <h1>Quanto cobrar por cada peça</h1>
+          <label class="lbl" for="custo">Quanto você pagou na peça</label>
+          <div class="inbig"><span>R$</span><input id="custo" inputmode="decimal" enterkeyhint="done" value="40,00"
+              autocomplete="off"></div>
+          <p class="hint">Valor de compra no fornecedor, por unidade.</p>
+          <div class="chips">
+            <div class="chip">Custo real <b id="kCusto"></b></div>
+            <div class="chip">Preço = <b id="kMult"></b> o valor pago</div>
+          </div>
+        </div>
+        <div class="tag" aria-live="polite">
+          <div class="tagk">Preço de venda</div>
+          <div class="price" id="preco"></div>
+          <div class="inst" id="precoSub"></div>
+          <div class="split">
+            <div class="sl"><i style="background:var(--rose)"></i><span>Separar para custos<small>repor a peça, gasolina
+                  e embalagem</small></span><b id="tCus"></b></div>
+            <div class="sl"><i style="background:#9b8a91"></i><span>Taxa da maquininha<small id="tTxS"></small></span><b
+                id="tTx"></b></div>
+            <div class="sl big"><i style="background:var(--pink)"></i><span>Lucro da dona<small
+                  id="tLucS"></small></span><b id="tLuc"></b></div>
+          </div>
+          <div class="warn" id="warn"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="s">
+      <h2>Para onde vai o dinheiro de cada venda</h2>
+      <p class="lead">Escolha como a cliente pagou e veja quanto vai para o caixa da loja e quanto é seu.</p>
+      <div class="card">
+        <div class="seg" id="seg" role="group" aria-label="Forma de pagamento"></div>
+        <div class="flow">
+          <div>
+            <div class="bar" id="bar" aria-hidden="true"></div>
+            <div class="axis"><span>R$ 0</span><span id="axisEnd"></span></div>
+            <div class="cmp" id="cmp"></div>
+          </div>
+          <div id="rows"></div>
+        </div>
+        <p class="fnote">O preço é o mesmo em qualquer pagamento. A taxa do 2x já está embutida, então no Pix e no
+          débito sobra mais para você.</p>
+      </div>
+    </section>
+
+    <section class="s">
+      <h2>Peças desta compra</h2>
+      <p class="lead">Adicione cada peça com o valor pago para precificar a compra inteira.</p>
+      <div class="card">
+        <form class="add" id="fAdd"><input class="in" id="nNome" placeholder="Nome da peça, ex.: legging preta"
+            aria-label="Nome da peça"><input class="in" id="nCusto" inputmode="decimal" enterkeyhint="done"
+            placeholder="Pago R$" aria-label="Valor pago"><button class="btn p" type="submit">Adicionar</button></form>
+        <div class="items" id="tItens"></div>
+        <div id="totItens"></div>
+        <div class="acts"><button class="btn g" id="copy" type="button">Copiar lista de preços</button><button
+            class="btn g" id="clear" type="button">Limpar lista</button></div>
+      </div>
+    </section>
+
+    <section class="s">
+      <h2>Parâmetros da compra</h2>
+      <p class="lead">Atualize a cada nova compra. Tudo fica salvo.</p>
+      <details open>
+        <summary><b>Viagem e custos fixos</b><span id="sV"></span></summary>
+        <div class="db">
+          <div class="fg">
+            <div><label for="pecas">Peças nesta compra</label><input class="in" id="pecas" inputmode="numeric"></div>
+            <div><label for="viagem">Gasolina / viagem</label>
+              <div class="pre"><span>R$</span><input class="in" id="viagem" inputmode="decimal"></div>
+            </div>
+            <div><label for="fixos">Custos fixos do mês</label>
+              <div class="pre"><span>R$</span><input class="in" id="fixos" inputmode="decimal"></div>
+            </div>
+            <div><label for="pmes">Peças vendidas por mês</label><input class="in" id="pmes" inputmode="numeric"></div>
+          </div>
+          <p class="note">Custos fixos: MEI, anúncios, internet, plano da maquininha. Deixe 0 enquanto não existirem.
+          </p>
+        </div>
+      </details>
+
+      <details>
+        <summary><b>Embalagem e envio por pedido</b><span id="sE"></span></summary>
+        <div class="db">
+          <div id="insumos"></div>
+          <button class="btn g" id="addIns" type="button">Adicionar insumo</button>
+          <div class="fg" style="margin-top:18px">
+            <div><label for="brinde">Brinde por pedido</label>
+              <div class="pre"><span>R$</span><input class="in" id="brinde" inputmode="decimal"></div>
+            </div>
+            <div><label for="freteAbs">Frete grátis, média por pedido</label>
+              <div class="pre"><span>R$</span><input class="in" id="freteAbs" inputmode="decimal"></div>
+            </div>
+            <div><label for="ppp">Média de peças por pedido</label><input class="in" id="ppp" inputmode="decimal"></div>
+          </div>
+          <label class="chk"><input type="checkbox" id="brTodos"> Contar o brinde em todo pedido (mais seguro)</label>
+          <div class="calc" id="rPedido"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary><b>Taxa e lucro</b><span id="sT"></span></summary>
+        <div class="db">
+          <div class="fg">
+            <div style="grid-column:1/-1"><label for="plano">Taxas da maquininha</label><select class="in"
+                id="plano"></select></div>
+            <div><label for="tDeb">Débito (%)</label><input class="in" id="tDeb" inputmode="decimal"></div>
+            <div><label for="t1">Crédito 1x (%)</label><input class="in" id="t1" inputmode="decimal"></div>
+            <div><label for="t2">Crédito 2x (%)</label><input class="in" id="t2" inputmode="decimal"></div>
+            <div><label for="margem">Lucro sobre o preço (%)</label><input class="in" id="margem" inputmode="decimal">
+            </div>
+            <div><label for="arred">Arredondar para</label><select class="in" id="arred">
+                <option value="90">final ,90</option>
+                <option value="99">final ,99</option>
+                <option value="0">real inteiro</option>
+                <option value="none">sem arredondar</option>
+              </select></div>
+          </div>
+          <p class="note">O lucro escolhido é garantido no pior caso, o 2x. O arredondamento é sempre para cima.</p>
+        </div>
+      </details>
+      <button class="btn g" id="reset" type="button">Restaurar valores iniciais</button>
+    </section>
+
+    <section class="s">
+      <h2>Por que o cálculo é feito assim</h2>
+      <p class="lead">Seis pontos que mudam o preço e costumam passar despercebidos.</p>
+      <div class="pts">
+        <div class="pt">
+          <h3>Taxa e lucro saem do preço, não do custo</h3>
+          <p>Somar 10% de taxa e 35% de lucro em cima do custo dá um preço baixo demais, porque a maquininha cobra sobre
+            o preço final. Por isso: preço = custo real ÷ (1 − taxa − lucro). No 2x sobra exatamente o lucro escolhido.
+          </p>
+        </div>
+        <div class="pt">
+          <h3>Embalagem é por pedido</h3>
+          <p>Quem leva 3 peças recebe uma sacola, um card e um lacre. O custo do pedido é dividido pela média de peças
+            por pedido. Não divida os R$ 923 gastos em embalagem pelas 40 peças: é estoque para muitos pedidos e
+            encareceria cada peça em uns R$ 23.</p>
+        </div>
+        <div class="pt">
+          <h3>Qual taxa do 2x vale</h3>
+          <p>A Ton mostra 3,97% no 2x como promocional, mas a tabela normal até R$ 3 mil por mês é 10,86%. Usamos 10,86%
+            por segurança. Se o app da Ton confirmar a promocional na sua conta, troque a opção e o preço cai.</p>
+        </div>
+        <div class="pt">
+          <h3>Frete grátis é custo seu</h3>
+          <p>O frete grátis acima de R$ 150 a R$ 200 sai do seu lucro. Informe a média que você paga por entrega,
+            dividida por todos os pedidos, no campo de frete.</p>
+        </div>
+        <div class="pt">
+          <h3>Separe o dinheiro dos custos</h3>
+          <p>Em cada venda, o valor para custos volta ao caixa da próxima compra. Só o lucro da dona é livre. Misturar
+            os dois é o motivo mais comum de loja que vende bem e fica sem dinheiro para repor.</p>
+        </div>
+        <div class="pt">
+          <h3>Itens a conferir</h3>
+          <p>O insumo de R$ 0,14 veio sem nome: renomeie na embalagem. O brinde de R$ 0,20 entra em todo pedido por
+            segurança. Trocas, defeitos e peças encalhadas não estão no cálculo; um lucro de 30% a 40% dá folga para
+            isso.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">Calculadora interna da Glow Fitness. Valores iniciais da compra de dezembro de 2026 e da tabela
+      Ton Super Mega com recebimento no mesmo dia.</div>
+  </footer>
+  <div id="mb">
+    <div><b id="mbP"></b><small id="mbL"></small></div><button type="button" id="mbBtn">Editar</button>
+  </div>
+
+  <script>
+    {
+      const KEY = 'glow-precificacao-v1';
+      const PLANOS = {ate3: {n: 'Ton D0, até R$ 3 mil/mês', d: 2.09, c1: 4.99, c2: 10.86}, promo: {n: 'Ton D0, promocional', d: 0.57, c1: 0.57, c2: 3.97}, f6: {n: 'Ton D0, R$ 3 a 6 mil/mês', d: 1.43, c1: 3.36, c2: 7.38}, f10: {n: 'Ton D0, R$ 6 a 10 mil/mês', d: 1.31, c1: 3.24, c2: 6.82}, pers: {n: 'Personalizado'}};
+      const DEF = () => ({custo: 40, pecas: 40, viagem: 100, fixos: 0, pmes: 40, ins: [{n: 'Sacola', v: 2.06}, {n: 'Papel de presente', v: 0.56}, {n: 'Lacre', v: 0.02}, {n: 'Card de agradecimento', v: 0.57}, {n: 'Insumo sem nome (R$ 161,16)', v: 0.14}], brinde: 0.20, brTodos: true, freteAbs: 0, ppp: 2, plano: 'ate3', tDeb: 2.09, t1: 4.99, t2: 10.86, margem: 35, arred: '90', pg: 0});
+      const COL = {peca: '#A74F68', viagem: '#E7B5C2', emb: '#FFB6D0', fixo: '#c98a9b', taxa: '#9b8a91', lucro: '#F50070'};
+      let S = {p: DEF(), itens: [], t: 0};
+      const $ = id => document.getElementById(id);
+      const num = v => {if (typeof v === 'number') return v; const s = String(v).trim().replace(/\s|R\$|%/g, ''); const n = parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); return isFinite(n) ? n : 0};
+      const brl = v => isFinite(v) ? v.toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'}) : '–';
+      const pct = v => isFinite(v) ? (v * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%' : '–';
+      const fmt = v => v.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+      const dec = v => String(v).replace('.', ',');
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+      function arred(x, m) {if (m === 'none') return Math.round(x * 100) / 100; if (m === '0') return Math.ceil(x - 1e-9); const c = m === '99' ? 0.99 : 0.90; let r = Math.floor(x) + c; if (r < x - 1e-9) r += 1; return Math.round(r * 100) / 100}
+
+      function calc(custo) {
+        const p = S.p;
+        const viagem = p.pecas > 0 ? p.viagem / p.pecas : 0;
+        const insPedido = p.ins.reduce((a, i) => a + num(i.v), 0);
+        const pedido = insPedido + (p.brTodos ? p.brinde : 0) + p.freteAbs;
+        const emb = p.ppp > 0 ? pedido / p.ppp : pedido;
+        const fixo = p.pmes > 0 ? p.fixos / p.pmes : 0;
+        const total = custo + viagem + emb + fixo;
+        const t2 = p.t2 / 100, m = p.margem / 100, div = 1 - t2 - m;
+        const bruto = div > 0 ? total / div : NaN;
+        const preco = isFinite(bruto) ? arred(bruto, p.arred) : NaN;
+        const pag = [['Pix', 0], ['Débito', p.tDeb / 100], ['Crédito 1x', p.t1 / 100], ['Crédito 2x', t2]].map(([n, t]) => {const tx = preco * t, rec = preco - tx, luc = rec - total; return {n, t, tx, rec, luc, mg: luc / preco}});
+        return {custo, viagem, emb, fixo, total, preco, pag, pedido};
+      }
+
+      function fill() {
+        const p = S.p;
+        for (const k of ['pecas', 'pmes']) $(k).value = p[k];
+        for (const k of ['viagem', 'fixos', 'brinde', 'freteAbs']) $(k).value = fmt(p[k]);
+        for (const k of ['ppp', 'tDeb', 't1', 't2', 'margem']) $(k).value = dec(p[k]);
+        $('custo').value = fmt(p.custo); $('brTodos').checked = p.brTodos; $('arred').value = p.arred; $('plano').value = p.plano;
+        drawIns();
+      }
+      function drawIns() {
+        $('insumos').innerHTML = S.p.ins.map((i, k) => `<div class="ins"><input class="in" data-k="${k}" data-f="n" value="${esc(i.n)}" aria-label="Nome do insumo"><div class="pre"><span>R$</span><input class="in" data-k="${k}" data-f="v" inputmode="decimal" value="${fmt(num(i.v))}" aria-label="Custo por pedido"></div><button class="x" type="button" data-del="${k}" aria-label="Remover ${esc(i.n)}">×</button></div>`).join('');
+      }
+
+      function render() {
+        const r = calc(S.p.custo), p = S.p, ok = isFinite(r.preco);
+        const pg = Math.min(Math.max(p.pg | 0, 0), 3), sel = r.pag[pg], pix = r.pag[0], c2 = r.pag[3];
+        $('preco').textContent = ok ? brl(r.preco) : 'Ajuste o lucro';
+        $('precoSub').textContent = ok ? `ou 2x de ${brl(r.preco / 2)} sem juros` : 'Taxa do 2x + lucro passam de 100%';
+        $('kCusto').textContent = brl(r.total);
+        $('kMult').textContent = ok && r.custo > 0 ? (r.preco / r.custo).toLocaleString('pt-BR', {maximumFractionDigits: 2}) + '×' : '–';
+        $('tCus').textContent = brl(r.total);
+        $('tTx').textContent = ok ? brl(sel.tx) : '–'; $('tTxS').textContent = `${sel.n}, ${pct(sel.t)}`;
+        $('tLuc').textContent = ok ? brl(sel.luc) : '–'; $('tLucS').textContent = ok ? `${sel.n}, ${pct(sel.mg)} do preço` : '';
+        $('seg').innerHTML = r.pag.map((x, i) => `<button type="button" data-pg="${i}" aria-pressed="${i === pg}">${x.n.replace('Crédito ', '')}</button>`).join('');
+        const parts = [['Repor a peça', r.custo, COL.peca], ['Gasolina', r.viagem, COL.viagem], ['Embalagem e envio', r.emb, COL.emb], ['Custos fixos', r.fixo, COL.fixo], ['Taxa da maquininha', ok ? sel.tx : 0, COL.taxa], ['Lucro da dona', ok ? Math.max(sel.luc, 0) : 0, COL.lucro]];
+        const vis = parts.filter(x => x[1] > 0.004), tot = vis.reduce((a, x) => a + x[1], 0) || 1;
+        $('bar').innerHTML = vis.map(x => `<div style="width:${x[1] / tot * 100}%;background:${x[2]}" title="${x[0]}"></div>`).join('');
+        $('axisEnd').textContent = ok ? brl(r.preco) : '';
+        const costRows = parts.slice(0, 4).filter(x => x[1] > 0.004);
+        $('rows').innerHTML = costRows.map(x => `<div class="r"><i style="background:${x[2]}"></i><span>${x[0]}</span><b>${brl(x[1])}</b></div>`).join('')
+          + `<div class="r t"><i></i><span>Separar para custos</span><b>${brl(r.total)}</b></div>`
+          + `<div class="r"><i style="background:${COL.taxa}"></i><span>Taxa da maquininha (${pct(sel.t)})</span><b>${ok ? brl(sel.tx) : '–'}</b></div>`
+          + `<div class="r l"><i style="background:${COL.lucro}"></i><span>Lucro da dona</span><b>${ok ? brl(sel.luc) : '–'}</b></div>`;
+        $('cmp').innerHTML = r.pag.map((x, i) => `<button type="button" class="cm" data-pg="${i}" aria-pressed="${i === pg}"><small>Lucro no ${x.n}</small><b>${ok ? brl(x.luc) : '–'}</b><em>${ok ? pct(x.mg) + ' do preço' : ''}</em></button>`).join('');
+        const w = [];
+        if (!ok) w.push('A taxa do 2x somada ao lucro chegou a 100%. Reduza o lucro.');
+        else {if (p.margem < 20) w.push('Lucro abaixo de 20% deixa pouca folga para trocas e peças paradas.'); if (p.margem > 55) w.push('Lucro acima de 55% pode tirar o preço do mercado.');}
+        if (p.freteAbs === 0) w.push('Frete grátis ainda em R$ 0. Se você paga a entrega, informe a média em Parâmetros.');
+        $('warn').textContent = w.join(' ');
+        $('sV').textContent = `${brl(r.viagem)} por peça`;
+        $('sE').textContent = `${brl(r.pedido)} por pedido · ${brl(r.emb)} por peça`;
+        $('sT').textContent = `2x ${dec(p.t2)}% · lucro ${dec(p.margem)}%`;
+        $('rPedido').textContent = `Custo por pedido: ${brl(r.pedido)}. Dividido por ${dec(p.ppp)} peças: ${brl(r.emb)} por peça.`;
+        let sc = 0, sp = 0, sl = 0, scus = 0, slp = 0;
+        $('tItens').innerHTML = S.itens.map((it, k) => {
+          const x = calc(it.c), v = isFinite(x.preco); sc += it.c; scus += x.total; if (v) {sp += x.preco; sl += x.pag[3].luc; slp += x.pag[0].luc}
+          return `<article class="item"><div class="ih"><b>${esc(it.n || 'Peça ' + (k + 1))}</b><button class="x" type="button" data-rm="${k}" aria-label="Remover peça">×</button></div><div class="ip">${v ? brl(x.preco) : '–'}</div><dl><dt>Valor pago</dt><dd>${brl(it.c)}</dd><dt>Separar para custos</dt><dd>${brl(x.total)}</dd><dt>Lucro da dona no Pix</dt><dd class="gr">${v ? brl(x.pag[0].luc) : '–'}</dd><dt>Lucro da dona no 2x</dt><dd class="gr">${v ? brl(x.pag[3].luc) : '–'}</dd></dl></article>`
+        }).join('') || '<p class="empty">Nenhuma peça ainda. Adicione a primeira acima.</p>';
+        $('totItens').innerHTML = S.itens.length ? `<div class="tot"><h3>Se vender as ${S.itens.length} peças</h3><div class="tk"><div><small>Pago nas peças</small><b>${brl(sc)}</b></div><div><small>Total de vendas</small><b>${brl(sp)}</b></div><div><small>Separar para custos</small><b>${brl(scus)}</b></div><div><small>Lucro da dona, tudo no Pix</small><b>${brl(slp)}</b></div><div><small>Lucro da dona, tudo no 2x</small><b>${brl(sl)}</b></div></div></div>` : '';
+        $('mbP').textContent = ok ? brl(r.preco) : '–';
+        $('mbL').textContent = ok ? `Custos ${brl(r.total)} · lucro ${brl(pix.luc)} Pix · ${brl(c2.luc)} 2x` : '';
+      }
+
+      let tm, ref = null, ready = false;
+      function save() {S.t = Date.now(); try {localStorage.setItem(KEY, JSON.stringify(S))} catch (e) { } clearTimeout(tm); tm = setTimeout(remote, 900); render()}
+      async function remote() {if (!ref || !ready) return; try {await ref.set(JSON.parse(JSON.stringify(S))); $('st').textContent = 'Salvo na sua conta'} catch (e) {$('st').textContent = 'Salvo só neste navegador'} }
+
+      function onInput(e) {
+        const el = e.target, id = el.id, p = S.p;
+        if (el.dataset.f) {const i = p.ins[+el.dataset.k]; if (!i) return; i[el.dataset.f] = el.dataset.f === 'v' ? num(el.value) : el.value; return save()}
+        if (id === 'custo') {p.custo = num(el.value); return save()}
+        if (['pecas', 'pmes', 'viagem', 'fixos', 'brinde', 'freteAbs', 'ppp', 'margem'].includes(id)) {p[id] = num(el.value); return save()}
+        if (['tDeb', 't1', 't2'].includes(id)) {p[id] = num(el.value); p.plano = 'pers'; $('plano').value = 'pers'; return save()}
+        if (id === 'brTodos') {p.brTodos = el.checked; return save()}
+        if (id === 'arred') {p.arred = el.value; return save()}
+        if (id === 'plano') {p.plano = el.value; const pl = PLANOS[el.value]; if (pl.c2 != null) {p.tDeb = pl.d; p.t1 = pl.c1; p.t2 = pl.c2; for (const k of ['tDeb', 't1', 't2']) $(k).value = dec(p[k])} return save()}
+      }
+
+      $('plano').innerHTML = Object.entries(PLANOS).map(([k, v]) => `<option value="${k}">${v.n}${v.c2 != null ? ' · 2x ' + dec(v.c2) + '%' : ''}</option>`).join('');
+      document.addEventListener('input', onInput);
+      document.addEventListener('change', e => {const t = e.target; if (['custo', 'viagem', 'fixos', 'brinde', 'freteAbs'].includes(t.id) || t.dataset.f === 'v') t.value = fmt(num(t.value))});
+      $('custo').addEventListener('focus', e => e.target.select());
+      $('custo').addEventListener('keydown', e => {if (e.key === 'Enter') e.target.blur()});
+      document.addEventListener('click', e => {
+        const g = e.target.closest('[data-pg]'); if (g) {S.p.pg = +g.dataset.pg; return save()}
+        const d = e.target.closest('[data-del]'); if (d) {S.p.ins.splice(+d.dataset.del, 1); drawIns(); return save()}
+        const r = e.target.closest('[data-rm]'); if (r) {S.itens.splice(+r.dataset.rm, 1); return save()}
+      });
+      $('addIns').onclick = () => {S.p.ins.push({n: 'Novo insumo', v: 0}); drawIns(); save()};
+      $('fAdd').addEventListener('submit', e => {e.preventDefault(); const c = num($('nCusto').value); if (c <= 0) {$('nCusto').focus(); return } S.itens.push({n: $('nNome').value.trim().slice(0, 60), c}); $('nNome').value = ''; $('nCusto').value = ''; $('nNome').focus(); save()});
+      let undo = null;
+      $('clear').onclick = () => {if (undo) {S.itens = undo; undo = null; $('clear').textContent = 'Limpar lista'; return save()} if (!S.itens.length) return; undo = S.itens; S.itens = []; $('clear').textContent = 'Desfazer limpeza'; save()};
+      $('reset').onclick = () => {const it = S.itens, c = S.p.custo; S.p = DEF(); S.p.custo = c; S.itens = it; fill(); save()};
+      $('copy').onclick = async () => {const t = S.itens.map((it, k) => {const x = calc(it.c); return `${it.n || 'Peça ' + (k + 1)}: ${brl(x.preco)}`}).join('\n'); const b = $('copy'); try {await navigator.clipboard.writeText(t || 'Lista vazia'); b.textContent = 'Copiado'} catch (e) {b.textContent = 'Não foi possível copiar'} setTimeout(() => b.textContent = 'Copiar lista de preços', 1800)};
+      $('mbBtn').onclick = () => {$('custo').scrollIntoView({block: 'center'}); $('custo').focus({preventScroll: true})};
+      const heroObs = new IntersectionObserver(es => {for (const e of es) $('mb').classList.toggle('on', !e.isIntersecting)}); heroObs.observe(document.querySelector('.tag'));
+
+      function merge(o) {if (!o || !o.p) return; S = {p: Object.assign(DEF(), o.p), itens: Array.isArray(o.itens) ? o.itens.filter(i => i && typeof i.c === 'number') : [], t: o.t || 0}; if (!Array.isArray(S.p.ins)) S.p.ins = DEF().ins}
+      try {merge(JSON.parse(localStorage.getItem(KEY)))} catch (e) { }
+      fill(); render();
+
+      (async () => {
+        try {
+          if (!window.claude || !claude.use) return;
+          const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+          if (!db || !user) return;
+          const id = await user.id(); if (!id) return;
+          ref = db.doc('data/users/' + id + '/precificacao');
+          const snap = await ref.get();
+          if (snap.exists) {const o = snap.data(); if ((o.t || 0) > (S.t || 0)) {merge(o); try {localStorage.setItem(KEY, JSON.stringify(S))} catch (e) { } fill(); render()} }
+          ready = true; $('st').textContent = 'Salvo na sua conta';
+          if (S.t > (snap.exists ? (snap.data().t || 0) : 0)) remote();
+        } catch (e) { }
+      })();
+    }
+  </script>
+</body>
+
+</html>
